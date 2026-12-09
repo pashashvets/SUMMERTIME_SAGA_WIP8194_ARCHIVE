@@ -1,0 +1,33 @@
+name: Package WIP 8194 release asset
+
+on:
+  push:
+    paths:
+      - .github/workflows/package-wip8194.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify original RAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/pashashvets/SUMMERTIME_SAGA_WIP8194_ARCHIVE/releases/download/wip8194/wip.8194.rar" \
+            --output wip.8194.rar
+          echo "0842338461a5b3106cbacefbf25515c256c5e95a9cdee94833ae6a8dc6c9319d  wip.8194.rar" | sha256sum --check
+      - name: Package as ZIP
+        run: zip -9 wip8194-original.zip wip.8194.rar
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wip8194-original-rar
+          path: wip8194-original.zip
+          if-no-files-found: error
+          retention-days: 1
